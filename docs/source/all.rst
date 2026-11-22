@@ -163,6 +163,9 @@ Deep learning DA methods
    CAN
    MDD
    SPA
+   M3SDA
+   M3SDABeta
+   M3SDASemiSupervised
 
 
 SKADA deep learning DA losses
@@ -181,6 +184,21 @@ SKADA deep learning DA losses
    CANLoss
    MDDLoss
    SPALoss
+   M3SDALoss
+
+Multi-source deep learning components
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+.. autosummary::
+   :toctree: gen_modules/
+   :template: class.rst
+
+   MultiDomainBatchSampler
+   MultiDomainDataLoader
+   MultiSourceModule
+   MultiSourceCriterion
+   MultiSourceNet
+   M3SDABetaNet
 
 Torch compatible DA losses in :py:mod:`skada.deep.losses`
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -265,6 +283,7 @@ Datasets :py:mod:`skada.datasets`
    :toctree: gen_modules/
    :template: function.rst
 
+   make_multi_source_gaussian
    make_shifted_blobs
    make_shifted_datasets
    make_dataset_from_moons_distribution

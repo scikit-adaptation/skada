@@ -19,6 +19,7 @@ Contents
    self
    auto_examples/plot_how_to_use_skada
    quickstart
+   deep_multi_source
    all
    auto_examples/index
    releases

@@ -54,6 +54,9 @@ class DomainAwareCriterion(torch.nn.Module):
         'sum': the output will be summed.
     train_on_target: bool, default=False
         If True, the loss is computed on target domain.
+    pass_sample_domain : bool, default=False
+        Pass ``sample_domain_s`` and ``sample_domain_t`` to the adaptation
+        criterion. Opt in when a loss needs individual domain identities.
     """
 
     def __init__(
@@ -63,12 +66,14 @@ class DomainAwareCriterion(torch.nn.Module):
         reg=1,
         reduction="mean",
         train_on_target=False,
+        pass_sample_domain=False,
     ):
         super(DomainAwareCriterion, self).__init__()
         self.base_criterion = base_criterion
         self.adapt_criterion = adapt_criterion
         self.reg = reg
         self.train_on_target = train_on_target
+        self.pass_sample_domain = pass_sample_domain
 
         # Update the reduce parameter for both criteria if specified
         if hasattr(self.base_criterion, "reduction"):
@@ -129,7 +134,13 @@ class DomainAwareCriterion(torch.nn.Module):
         else:
             base_loss = self.base_criterion(y_pred_s, y_true[source_idx])
 
-        # predict
+        domain_kwargs = {}
+        if self.pass_sample_domain:
+            domain_kwargs = {
+                "sample_domain_s": sample_domain[source_idx],
+                "sample_domain_t": sample_domain[~source_idx],
+            }
+
         return base_loss + self.reg * self.adapt_criterion(
             y_s=y_true[source_idx],
             y_pred_s=y_pred_s,
@@ -140,6 +151,7 @@ class DomainAwareCriterion(torch.nn.Module):
             features_t=features_t,
             sample_idx_s=sample_idx_s,
             sample_idx_t=sample_idx_t,
+            **domain_kwargs,
         )
 
 

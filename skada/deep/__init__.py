@@ -29,7 +29,15 @@ from ._baseline import SourceOnly, TargetOnly
 from ._class_confusion import MCC, MCCLoss
 from ._divergence import CAN, DAN, CANLoss, DANLoss, DeepCoral, DeepCoralLoss
 from ._graph_alignment import SPA, SPALoss
-from ._multi_source import M3SDA, M3SDAAdapter, M3SDALoss
+from ._multi_source import M3SDA, M3SDAAdapter, M3SDALoss, M3SDASemiSupervised
+from ._multi_source_base import (
+    MultiDomainBatchSampler,
+    MultiDomainDataLoader,
+    MultiSourceCriterion,
+    MultiSourceModule,
+    MultiSourceNet,
+)
+from ._multi_source_beta import M3SDABeta, M3SDABetaNet
 from ._optimal_transport import DeepJDOT, DeepJDOTLoss
 
 __all__ = [
@@ -59,4 +67,12 @@ __all__ = [
     "M3SDA",
     "M3SDAAdapter",
     "M3SDALoss",
+    "M3SDABeta",
+    "M3SDABetaNet",
+    "M3SDASemiSupervised",
+    "MultiDomainBatchSampler",
+    "MultiDomainDataLoader",
+    "MultiSourceCriterion",
+    "MultiSourceModule",
+    "MultiSourceNet",
 ]

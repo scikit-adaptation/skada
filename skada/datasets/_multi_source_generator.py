@@ -3,11 +3,15 @@
 #
 # License: BSD 3-Clause
 
+from numbers import Real
+
 import numpy as np
 from sklearn.utils import check_random_state
 
 
-def make_multi_source_gaussian(n_samples=100, random_state=None, *, class_means=None):
+def make_multi_source_gaussian(
+    n_samples=100, random_state=None, *, class_means=None, shift=None
+):
     """Generate two labeled Gaussian sources and one target domain.
 
     Parameters
@@ -19,6 +23,11 @@ def make_multi_source_gaussian(n_samples=100, random_state=None, *, class_means=
     class_means : array-like of shape (3, 2, 2), default=None
         Two class means per domain, ordered as Source 1, Source 2, Target.
         Each mean has two coordinates. None uses the means listed below.
+    shift : float or None, default=None
+        Controlled translation amplitude. When provided, both classes start
+        at (-1, 0) and (1, 0), and receive domain translations (0, 0),
+        (0.7, 0.95), (-0.75, -0.65) multiplied by shift. Class separation and
+        covariance remain fixed. Cannot be combined with class_means.
 
     Returns
     -------
@@ -39,7 +48,15 @@ def make_multi_source_gaussian(n_samples=100, random_state=None, *, class_means=
     if not isinstance(n_samples, (int, np.integer)) or n_samples < 1:
         raise ValueError("n_samples must be a positive integer")
     generator = check_random_state(random_state)
-    if class_means is None:
+    if shift is not None:
+        if class_means is not None:
+            raise ValueError("Specify either shift or class_means, not both")
+        if not isinstance(shift, Real) or not np.isfinite(shift) or shift < 0:
+            raise ValueError("shift must be a finite non-negative scalar")
+        reference_means = np.array([[-1.0, 0.0], [1.0, 0.0]])
+        translations = np.array([[0.0, 0.0], [0.7, 0.95], [-0.75, -0.65]])
+        class_means = reference_means[None, :, :] + shift * translations[:, None, :]
+    elif class_means is None:
         class_means = [([-2, 0], [-2, 2]), ([0, -2], [2, -2]), ([1, 1], [3, 3])]
     domain_means = np.asarray(class_means, dtype=float)
     if domain_means.shape != (3, 2, 2) or not np.isfinite(domain_means).all():
