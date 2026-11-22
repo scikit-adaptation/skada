@@ -39,6 +39,7 @@ from ._samples_generator import (
     make_variable_frequency_dataset,
 )
 from ._mnist_usps import load_mnist_usps
+from ._multi_source_generator import make_multi_source_gaussian
 
 __all__ = [
     'DomainAwareDataset',
@@ -55,6 +56,7 @@ __all__ = [
     'make_variable_frequency_dataset',
     'select_domain',
     'load_mnist_usps',
+    'make_multi_source_gaussian',
     'fetch_amazon_review',
     'fetch_amazon_review_all',
     'fetch_office_home',

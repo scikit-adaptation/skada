@@ -128,7 +128,8 @@ class M3SDA(ClassifierMixin, DAEstimator):
     num_classes : int or None, default=None
         Expected number of source classes. If None, infer it during :meth:`fit`.
     reg : float, default=1.0
-        Weight of the moment-matching term.
+        Weight of the moment-matching term relative to the sum of source
+        classification losses, as in Equation 2 of the M3SDA paper.
     moment_order : int, default=2
         Highest raw moment to align.
     max_epochs : int, default=10
@@ -357,7 +358,7 @@ class M3SDA(ClassifierMixin, DAEstimator):
                 ).sum() / weights.sum().clamp_min(torch.finfo(weights.dtype).eps)
                 source_features.append(features)
 
-            classification_loss = classification_loss / len(source_batches)
+            # Equation 2 sums classification losses over source domains.
             moment_loss = self.moment_loss_(source_features, target_features)
             loss = classification_loss + self.reg * moment_loss
             loss.backward()
