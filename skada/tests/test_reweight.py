@@ -343,3 +343,40 @@ def test_select_source_target_output_merge(da_reg_dataset):
     # check no errors are raised
     clf.fit(X, y, sample_domain=sample_domain)
     clf.predict(X_target, sample_domain=target_domain)
+
+
+def test_discriminator_reweight_weights_direction():
+    # Non-regression test for #371: weights must estimate p_t(x) / p_s(x).
+    # For source N(0, 1) and target N(1, 1) the true ratio is exp(x - 1/2),
+    # so the weights must increase with x and move the source mean to the target.
+    rng = np.random.default_rng(0)
+    n = 1000
+    X_source = rng.normal(0, 1, (n, 1))
+    X_target = rng.normal(1, 1, (n, 1))
+    X = np.vstack([X_source, X_target])
+    sample_domain = np.r_[np.ones(n, dtype=int), -np.ones(n, dtype=int)]
+
+    adapter = DiscriminatorReweightAdapter(domain_classifier=LogisticRegression())
+    adapter.fit(X, sample_domain=sample_domain)
+    weights = adapter.compute_weights(X, sample_domain=sample_domain)[:n]
+
+    true_ratio = np.exp(X_source[:, 0] - 0.5)
+    assert np.corrcoef(weights, true_ratio)[0, 1] > 0.9
+    weighted_mean = np.average(X_source[:, 0], weights=weights)
+    assert abs(weighted_mean - X_target.mean()) < abs(X_source.mean() - X_target.mean())
+
+
+def test_discriminator_reweight_weights_finite():
+    # A source sample lying deep in the target domain gets a domain classifier
+    # probability of 1, the weights must stay finite.
+    rng = np.random.default_rng(0)
+    X_source = np.vstack([rng.normal(0, 1, (100, 1)), [[1000.0]]])
+    X_target = rng.normal(100, 1, (100, 1))
+    X = np.vstack([X_source, X_target])
+    sample_domain = np.r_[np.ones(101, dtype=int), -np.ones(100, dtype=int)]
+
+    adapter = DiscriminatorReweightAdapter()
+    adapter.fit(X, sample_domain=sample_domain)
+    weights = adapter.compute_weights(X, sample_domain=sample_domain)
+
+    assert np.all(np.isfinite(weights))
